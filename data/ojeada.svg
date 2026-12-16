@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2bc4b6"/>
+      <stop offset="0.55" stop-color="#1279a8"/>
+      <stop offset="1" stop-color="#2a3f8f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.3" cy="0.18" r="0.75">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="white" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e4eef5"/>
+    </linearGradient>
+    <radialGradient id="iris" cx="0.42" cy="0.38" r="0.7">
+      <stop offset="0" stop-color="#ffd85a"/>
+      <stop offset="0.6" stop-color="#ff9f1c"/>
+      <stop offset="1" stop-color="#e0560f"/>
+    </radialGradient>
+    <linearGradient id="curl" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#b9cfe0"/>
+    </linearGradient>
+    <clipPath id="eyeclip">
+      <path d="M28 132 C 66 72, 190 72, 228 132 C 190 192, 66 192, 28 132 Z"/>
+    </clipPath>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#0b1a3a" flood-opacity="0.45"/>
+    </filter>
+    <filter id="sh2" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0b1a3a" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- baldosa -->
+  <rect x="12" y="12" width="232" height="232" rx="56" fill="url(#bg)"/>
+  <rect x="12" y="12" width="232" height="232" rx="56" fill="url(#glow)"/>
+  <rect x="13" y="13" width="230" height="230" rx="55" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2"/>
+
+  <!-- ojo -->
+  <g filter="url(#sh)">
+    <path d="M28 132 C 66 72, 190 72, 228 132 C 190 192, 66 192, 28 132 Z" fill="url(#white)"/>
+    <g clip-path="url(#eyeclip)">
+      <!-- iris -->
+      <circle cx="128" cy="132" r="47" fill="url(#iris)"/>
+      <circle cx="128" cy="132" r="47" fill="none" stroke="#9c3a08" stroke-width="3" stroke-opacity="0.55"/>
+      <!-- líneas de texto dentro del iris -->
+      <g stroke="#ffffff" stroke-opacity="0.55" stroke-width="5" stroke-linecap="round">
+        <line x1="98" y1="108" x2="134" y2="108"/>
+        <line x1="92" y1="156" x2="160" y2="156"/>
+        <line x1="104" y1="168" x2="148" y2="168"/>
+      </g>
+      <!-- pupila -->
+      <circle cx="128" cy="132" r="20" fill="#14213d"/>
+      <circle cx="139" cy="121" r="7.5" fill="#ffffff"/>
+      <circle cx="117" cy="142" r="3" fill="#ffffff" opacity="0.7"/>
+      <!-- sombra del párpado -->
+      <path d="M28 132 C 66 72, 190 72, 228 132 C 190 100, 66 100, 28 132 Z" fill="#0b2a4a" opacity="0.12"/>
+    </g>
+    <path d="M28 132 C 66 72, 190 72, 228 132 C 190 192, 66 192, 28 132 Z" fill="none" stroke="#0e3555" stroke-width="5" stroke-linejoin="round"/>
+  </g>
+
+  <!-- trazo de rotulador sobre el párpado (las notas de Skim) -->
+  <path d="M40 98 C 86 52, 170 50, 218 96" fill="none" stroke="#ffe14a" stroke-width="12"
+        stroke-linecap="round" opacity="0.95" filter="url(#sh2)"/>
+
+  <!-- esquina de página doblada -->
+  <g filter="url(#sh2)">
+    <path d="M244 176 L244 188 Q244 244 188 244 L176 244 Z" fill="#0b2050" opacity="0.25"/>
+    <path d="M244 172 L172 244 L196 244 Q244 244 244 196 Z" fill="none"/>
+    <path d="M178 244 C 186 214, 212 190, 244 180 L244 196 Q244 244 196 244 Z" fill="url(#curl)"/>
+    <path d="M178 244 C 186 214, 212 190, 244 180" fill="none" stroke="#8fa9c0" stroke-width="2"/>
+  </g>
+</svg>

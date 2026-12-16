@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Ojeada
+GenericName=PDF Reader
+GenericName[es]=Lector de PDF
+Comment=Read, annotate and edit PDF files, with notes compatible with Skim for macOS
+Comment[es]=Lee, anota y edita PDF, con notas compatibles con Skim para macOS
+Exec=ojeada %U
+Icon=ojeada
+Terminal=false
+Categories=Office;Viewer;
+MimeType=application/pdf;
+Keywords=PDF;Skim;notes;annotations;reader;viewer;editor;pages;notas;anotaciones;lector;páginas;organizar;
+StartupNotify=true
+StartupWMClass=ojeada

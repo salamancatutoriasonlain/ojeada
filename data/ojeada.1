@@ -1,0 +1,85 @@
+'\" -*- coding: utf-8 -*-
+.TH OJEADA 1 "diciembre de 2026" "ojeada 0.6.1" "Órdenes de usuario"
+.SH NOMBRE
+ojeada \- lector y editor de PDF inspirado en Skim, con notas compatibles con Skim para macOS
+.SH SINOPSIS
+.B ojeada
+.RI [ ARCHIVO.pdf ...]
+.br
+.B ojeada \-\-displayline
+.I LÍNEA ARCHIVO.pdf
+.RI [ ARCHIVO.tex ]
+.SH DESCRIPCIÓN
+Ojeada es un lector de PDF para escritorios GTK (Cinnamon, MATE, Xfce, GNOME)
+con la disposición y las herramientas de Skim: panel de contenido con
+miniaturas, índice y resultados de búsqueda; panel de notas; herramientas de
+texto, desplazamiento, lupa, selección y nota; barra de lectura; pantalla
+completa y presentación.
+.PP
+Las notas (notas de texto, notas ancladas, círculos, cajas, resaltados,
+subrayados, tachados, líneas y trazos a mano alzada) se guardan como las guarda
+Skim: en atributos extendidos del PDF, sin modificar su contenido. Un PDF
+anotado en Ojeada abre con sus notas en Skim y viceversa. También se leen las
+notas que llegan del Mac en archivos AppleDouble (._nombre.pdf).
+.PP
+Desde la versión 0.2 también edita el PDF: organizar, insertar, girar,
+eliminar, extraer y dividir páginas; recortar márgenes; mover, redimensionar,
+sustituir y extraer imágenes; añadir y sustituir texto; tapar y censurar;
+aplanar notas y reducir el tamaño. Incluye capturas, marcadores, lectura en voz
+alta, transiciones de presentación y sincronización con LaTeX.
+.SH OPCIONES
+.TP
+.BI \-\-displayline " LÍNEA ARCHIVO.pdf " [ ARCHIVO.tex ]
+Sincronización directa con SyncTeX: abre el PDF y resalta lo que corresponde a
+esa línea del código. Se aceptan y se ignoran las opciones
+.BR \-r ", " \-b " y " \-g
+de displayline de Skim. También existe la orden
+.BR ojeada-displayline .
+.PP
+Para la sincronización inversa haga Ctrl+Mayús+clic sobre el PDF.
+.SH ATAJOS PRINCIPALES
+.TP
+.B Ctrl+S
+Guardar las notas.
+.TP
+.B Ctrl+1 … Ctrl+5
+Herramientas de texto, desplazamiento, lupa, selección y nota.
+.TP
+.B Ctrl+Alt+1 … Ctrl+Alt+9
+Nueva nota de cada tipo.
+.TP
+.B Ctrl+8, Ctrl+9
+Ajustar al ancho de página; ajustar a la página completa.
+.TP
+.B Ctrl+R
+Barra de lectura (se mueve con las flechas).
+.TP
+.B F9, Mayús+F9
+Panel de contenido y panel de notas.
+.TP
+.B F11, F5
+Pantalla completa y presentación.
+.TP
+.B Ctrl+Mayús+O
+Catálogo de páginas (como PDF-Shuffler): reordenar arrastrando, girar,
+eliminar, cortar/copiar/pegar páginas, añadir otros PDF o imágenes
+arrastrándolos desde el gestor de archivos, cambiar el tamaño de página,
+dividir y fusionar páginas, exportar la selección como PDF o como imágenes
+PNG/JPG, dividir el documento y deshacer cada paso con Ctrl+Z.
+.TP
+.B Ctrl+Mayús+N, Ctrl+D
+Tomar captura; añadir a marcadores.
+.TP
+.B Ctrl+X, Ctrl+C, Ctrl+V
+Cortar, copiar y pegar notas, texto o imágenes.
+.SH ARCHIVOS
+.I ~/.config/ojeada/
+Preferencias, marcadores y estado de cada documento (página, zoom, capturas).
+.SH VÉASE TAMBIÉN
+.BR skimnotes (1),
+.BR skimpdf (1)
+.SH AUTORES
+Cuco R. Estampa <empunto@hotmail.com>. Iconos y formato de notas basados en
+Skim, © Christiaan Hofman y colaboradores (licencia BSD).
+.SH LICENCIA
+GNU GPL versión 3 o posterior.
