@@ -1,0 +1,166 @@
+# Compila Ojeada para Windows (instalador .exe y versión portátil .zip) y
+# para macOS (.dmg para Mac con chip M y para Mac Intel) en los equipos de GitHub.
+
+name: Compilar Ojeada
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Windows 10/11 (x64)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar MSYS2 con GTK 3, Poppler y pikepdf
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-python-pip
+            mingw-w64-ucrt-x86_64-gtk3
+            mingw-w64-ucrt-x86_64-python-gobject
+            mingw-w64-ucrt-x86_64-python-cairo
+            mingw-w64-ucrt-x86_64-poppler
+            mingw-w64-ucrt-x86_64-python-pikepdf
+            mingw-w64-ucrt-x86_64-python-pillow
+            mingw-w64-ucrt-x86_64-adwaita-icon-theme
+            mingw-w64-ucrt-x86_64-gcc
+
+      - name: Instalar PyInstaller
+        run: |
+          pacman -S --noconfirm --needed mingw-w64-ucrt-x86_64-pyinstaller mingw-w64-ucrt-x86_64-pyinstaller-hooks-contrib \
+            || python -m pip install --break-system-packages pyinstaller pyinstaller-hooks-contrib
+          python -m PyInstaller --version
+
+      - name: Versión
+        run: |
+          VER=$(python -c "import ojeada; print(ojeada.__version__)")
+          echo "OJEADA_VERSION=$VER" >> "$GITHUB_ENV"
+          echo "Ojeada $VER"
+
+      - name: Prueba con Python (antes de empaquetar)
+        timeout-minutes: 5
+        run: |
+          python -m ojeada --self-test informe-windows-python.txt || true
+          cat informe-windows-python.txt
+
+      - name: Empaquetar con PyInstaller
+        run: python -m PyInstaller --noconfirm --distpath dist --workpath build packaging/ojeada.spec
+
+      - name: Prueba del programa empaquetado
+        timeout-minutes: 5
+        run: |
+          ./dist/Ojeada/Ojeada.exe --self-test "$(cygpath -w "$PWD/informe-windows-exe.txt")" || true
+          cat informe-windows-exe.txt
+          grep -q "todo correcto" informe-windows-exe.txt
+
+      - name: Versión portátil (.zip)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist-installer | Out-Null
+          Compress-Archive -Path dist\Ojeada -DestinationPath "dist-installer\Ojeada-$env:OJEADA_VERSION-Windows-portatil.zip"
+
+      - name: Instalador (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DAppVersion=$env:OJEADA_VERSION" packaging\windows\ojeada.iss
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ojeada-Windows
+          path: |
+            dist-installer/*
+            informe-windows-*.txt
+
+  macos:
+    name: macOS (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            name: Apple-Silicon
+          - runner: macos-15-intel
+            name: Intel
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar GTK 3, Poppler y PyGObject con Homebrew
+        run: |
+          brew update
+          brew install gtk+3 pygobject3 py3cairo poppler adwaita-icon-theme librsvg
+
+      - name: Entorno de Python
+        run: |
+          PREFIX="$(brew --prefix)"
+          PY=""
+          for v in 3.14 3.13 3.12; do
+            if [ -x "$PREFIX/bin/python$v" ] && "$PREFIX/bin/python$v" -c "import gi, cairo" 2>/dev/null; then
+              PY="$PREFIX/bin/python$v"; break
+            fi
+          done
+          test -n "$PY" || { echo "No encuentro el Python de Homebrew con PyGObject"; exit 1; }
+          "$PY" -m venv --system-site-packages venv
+          venv/bin/pip install --upgrade pip
+          venv/bin/pip install pikepdf pillow pyinstaller pyinstaller-hooks-contrib
+          echo "OJEADA_VERSION=$(venv/bin/python -c 'import ojeada; print(ojeada.__version__)')" >> "$GITHUB_ENV"
+          echo "OJEADA_MACOS_MIN=$(sw_vers -productVersion | cut -d. -f1).0" >> "$GITHUB_ENV"
+
+      - name: Prueba con Python (antes de empaquetar)
+        timeout-minutes: 5
+        run: |
+          venv/bin/python -m ojeada --self-test "$PWD/informe-macos-${{ matrix.name }}-python.txt" || true
+          cat "informe-macos-${{ matrix.name }}-python.txt"
+
+      - name: Empaquetar con PyInstaller
+        run: venv/bin/python -m PyInstaller --noconfirm --distpath dist --workpath build packaging/ojeada.spec
+
+      - name: Prueba de la aplicación empaquetada
+        timeout-minutes: 5
+        run: |
+          dist/Ojeada.app/Contents/MacOS/Ojeada --self-test "$PWD/informe-macos-${{ matrix.name }}-app.txt" || true
+          cat "informe-macos-${{ matrix.name }}-app.txt"
+          grep -q "todo correcto" "informe-macos-${{ matrix.name }}-app.txt"
+
+      - name: Crear el .dmg
+        run: bash packaging/macos/make-dmg.sh "${{ matrix.name }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ojeada-macOS-${{ matrix.name }}
+          path: |
+            dist-installer/*.dmg
+            informe-macos-*.txt
+
+  publicar:
+    name: Publicar la versión
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artefactos
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artefactos/**/*.exe
+            artefactos/**/*.zip
+            artefactos/**/*.dmg
