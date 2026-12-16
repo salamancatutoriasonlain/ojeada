@@ -1,10 +1,19 @@
 # Compila Ojeada para Windows (instalador .exe y versión portátil .zip) y
 # para macOS (.dmg para Mac con chip M y para Mac Intel) en los equipos de GitHub.
+#
+# Se lanza a mano desde la pestaña «Actions» (botón «Run workflow») o al subir
+# una etiqueta vX.Y.Z; en ese caso además publica una «Release» con los archivos.
 
 name: Compilar Ojeada
 
 on:
   workflow_dispatch:
+    inputs:
+      plataformas:
+        description: "Qué compilar"
+        type: choice
+        default: todas
+        options: [todas, windows, mac-silicon, mac-intel, mac]
   push:
     tags: ["v*"]
 
@@ -14,8 +23,9 @@ permissions:
 jobs:
   windows:
     name: Windows 10/11 (x64)
+    if: ${{ !inputs.plataformas || inputs.plataformas == 'todas' || inputs.plataformas == 'windows' }}
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     defaults:
       run:
         shell: msys2 {0}
@@ -89,21 +99,21 @@ jobs:
 
   macos:
     name: macOS (${{ matrix.name }})
+    if: ${{ inputs.plataformas != 'windows' }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - runner: macos-15
-            name: Apple-Silicon
-          - runner: macos-15-intel
-            name: Intel
+        include: ${{ fromJSON(inputs.plataformas == 'mac-intel' && '[{"runner":"macos-15-intel","name":"Intel"}]' || inputs.plataformas == 'mac-silicon' && '[{"runner":"macos-15","name":"Apple-Silicon"}]' || '[{"runner":"macos-15","name":"Apple-Silicon"},{"runner":"macos-15-intel","name":"Intel"}]') }}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
+    # en los Mac Intel Homebrew ya no da paquetes precompilados y lo compila
+    # todo (Python, GTK…): puede tardar 2-4 horas; GitHub permite hasta 6
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
 
       - name: Instalar GTK 3, Poppler y PyGObject con Homebrew
         run: |
+          export HOMEBREW_NO_INSTALL_CLEANUP=1 HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
           brew update
           brew install gtk+3 pygobject3 py3cairo poppler adwaita-icon-theme librsvg
 
@@ -121,6 +131,7 @@ jobs:
           venv/bin/pip install --upgrade pip
           venv/bin/pip install pikepdf pillow pyinstaller pyinstaller-hooks-contrib
           echo "OJEADA_VERSION=$(venv/bin/python -c 'import ojeada; print(ojeada.__version__)')" >> "$GITHUB_ENV"
+          # los dylib de Homebrew exigen al menos la versión de macOS en que se compilaron
           echo "OJEADA_MACOS_MIN=$(sw_vers -productVersion | cut -d. -f1).0" >> "$GITHUB_ENV"
 
       - name: Prueba con Python (antes de empaquetar)
